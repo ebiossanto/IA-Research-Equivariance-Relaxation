@@ -1,0 +1,239 @@
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Fintype.Basic
+import Mathlib.Tactic
+
+/-!
+# The discrete plateau for directional equivariance defects
+
+A directional defect on a finite state space of size `N` is a mismatch count
+`m : ℕ` divided by `N`. Hence defects lie on the grid
+
+    {0, 1/N, 2/N, ..., N/N}.
+
+The main consequence is the strict plateau theorem: if every directional defect
+is strictly less than `1/N`, then every mismatch count is zero. For the binary
+hypercube `F₂^n`, `N = 2^n`.
+
+All results in this file are arithmetic and do not depend on the particular
+representation of encoders, labels, or toggles. A concrete development only has
+to instantiate `mismatch : ι → ℕ` with the optimal mismatch count in each
+direction.
+-/
+
+namespace CostEquivariance
+namespace Plateau
+
+/-- A mismatch count normalized by the number of source states. -/
+def normalizedDefect (m N : ℕ) : ℚ := (m : ℚ) / (N : ℚ)
+
+/-- The first positive point in the defect grid. -/
+def unitDefect (N : ℕ) : ℚ := 1 / (N : ℚ)
+
+/-- The number of states of the `n`-dimensional binary hypercube. -/
+def cubeSize (n : ℕ) : ℕ := 2 ^ n
+
+/-- The first positive directional defect on the `n`-cube. -/
+def cubeUnitDefect (n : ℕ) : ℚ := unitDefect (cubeSize n)
+
+@[simp] theorem normalizedDefect_zero (N : ℕ) :
+    normalizedDefect 0 N = 0 := by
+  simp [normalizedDefect]
+
+@[simp] theorem normalizedDefect_one (N : ℕ) :
+    normalizedDefect 1 N = unitDefect N := by
+  rfl
+
+/-- A normalized defect is nonnegative. -/
+theorem normalizedDefect_nonneg (m N : ℕ) :
+    0 ≤ normalizedDefect m N := by
+  unfold normalizedDefect
+  positivity
+
+/-- The denominator of the hypercube defect is always positive. -/
+theorem cubeSize_pos (n : ℕ) : 0 < cubeSize n := by
+  unfold cubeSize
+  positivity
+
+/-- The denominator of the hypercube defect is never zero. -/
+theorem cubeSize_ne_zero (n : ℕ) : cubeSize n ≠ 0 :=
+  Nat.ne_of_gt (cubeSize_pos n)
+
+/-- The first positive grid point is strictly positive when `N > 0`. -/
+theorem unitDefect_pos (N : ℕ) (hN : 0 < N) :
+    0 < unitDefect N := by
+  unfold unitDefect
+  positivity
+
+/-- Zero mismatch count is equivalent to zero normalized defect. -/
+theorem normalizedDefect_eq_zero_iff
+    (m N : ℕ) (hN : 0 < N) :
+    normalizedDefect m N = 0 ↔ m = 0 := by
+  constructor
+  · intro h
+    have hNq : (N : ℚ) ≠ 0 := by
+      exact_mod_cast (Nat.ne_of_gt hN)
+    unfold normalizedDefect at h
+    have hor : (m : ℚ) = 0 ∨ (N : ℚ) = 0 := (div_eq_zero_iff).mp h
+    have hmQ : (m : ℚ) = 0 := hor.resolve_right hNq
+    exact_mod_cast hmQ
+  · intro hm
+    subst m
+    exact normalizedDefect_zero N
+
+/-- A nonzero mismatch count is at least one. -/
+theorem one_le_of_mismatch_ne_zero {m : ℕ} (hm : m ≠ 0) :
+    1 ≤ m :=
+  Nat.one_le_iff_ne_zero.mpr hm
+
+/-- Every positive defect is at least the first positive grid point `1/N`. -/
+theorem unitDefect_le_normalizedDefect_of_ne_zero
+    (m N : ℕ) (hN : 0 < N) (hm : m ≠ 0) :
+    unitDefect N ≤ normalizedDefect m N := by
+  have hmNat : 1 ≤ m := one_le_of_mismatch_ne_zero hm
+  have hmQ : (1 : ℚ) ≤ (m : ℚ) := by
+    exact_mod_cast hmNat
+  have hNQ : (0 : ℚ) < (N : ℚ) := by
+    exact_mod_cast hN
+  unfold unitDefect normalizedDefect
+  exact (div_le_div_iff_of_pos_right hNQ).2 hmQ
+
+/-- A ratio strictly below `1/N` has zero numerator. -/
+theorem mismatch_eq_zero_of_ratio_lt_unit
+    (m N : ℕ) (hN : 0 < N)
+    (h : normalizedDefect m N < unitDefect N) :
+    m = 0 := by
+  by_contra hm
+  have hgrid : unitDefect N ≤ normalizedDefect m N :=
+    unitDefect_le_normalizedDefect_of_ne_zero m N hN hm
+  exact (not_lt_of_ge hgrid) h
+
+/-- Exact characterization of the strict initial grid interval. -/
+theorem normalizedDefect_lt_unit_iff
+    (m N : ℕ) (hN : 0 < N) :
+    normalizedDefect m N < unitDefect N ↔ m = 0 := by
+  constructor
+  · exact mismatch_eq_zero_of_ratio_lt_unit m N hN
+  · intro hm
+    subst m
+    rw [normalizedDefect_zero]
+    exact unitDefect_pos N hN
+
+/-- The strict inequality is necessary: one mismatch lies exactly at `1/N`. -/
+theorem strict_threshold_is_sharp (N : ℕ) :
+    normalizedDefect 1 N = unitDefect N := by
+  rfl
+
+/-- Pointwise plateau theorem for an arbitrary finite family of directions. -/
+theorem all_mismatches_zero_below_grid
+    {ι : Type*} [Fintype ι]
+    (mismatch : ι → ℕ)
+    (N : ℕ) (hN : 0 < N)
+    (ε : ℚ)
+    (hε : ε < unitDefect N)
+    (hbound : ∀ i, normalizedDefect (mismatch i) N ≤ ε) :
+    ∀ i, mismatch i = 0 := by
+  intro i
+  apply mismatch_eq_zero_of_ratio_lt_unit (mismatch i) N hN
+  exact lt_of_le_of_lt (hbound i) hε
+
+/-- A direct version in which each defect is assumed strictly below the grid point. -/
+theorem all_mismatches_zero_of_forall_lt_unit
+    {ι : Type*} [Fintype ι]
+    (mismatch : ι → ℕ)
+    (N : ℕ) (hN : 0 < N)
+    (hbound : ∀ i, normalizedDefect (mismatch i) N < unitDefect N) :
+    ∀ i, mismatch i = 0 := by
+  intro i
+  exact mismatch_eq_zero_of_ratio_lt_unit (mismatch i) N hN (hbound i)
+
+/-- Hypercube specialization: defects below `2⁻ⁿ` are all zero. -/
+theorem hypercube_all_mismatches_zero
+    {ι : Type*} [Fintype ι]
+    (n : ℕ)
+    (mismatch : ι → ℕ)
+    (ε : ℚ)
+    (hε : ε < cubeUnitDefect n)
+    (hbound : ∀ i,
+      normalizedDefect (mismatch i) (cubeSize n) ≤ ε) :
+    ∀ i, mismatch i = 0 := by
+  exact all_mismatches_zero_below_grid
+    mismatch (cubeSize n) (cubeSize_pos n) ε hε hbound
+
+/-- Hypercube specialization with a direct strict pointwise hypothesis. -/
+theorem hypercube_all_mismatches_zero_of_forall_lt
+    {ι : Type*} [Fintype ι]
+    (n : ℕ)
+    (mismatch : ι → ℕ)
+    (hbound : ∀ i,
+      normalizedDefect (mismatch i) (cubeSize n) < cubeUnitDefect n) :
+    ∀ i, mismatch i = 0 := by
+  exact all_mismatches_zero_of_forall_lt_unit
+    mismatch (cubeSize n) (cubeSize_pos n) hbound
+
+/-- Abstract bridge from zero directional mismatch to exact equivariance. -/
+theorem exact_of_below_grid
+    {ι : Type*} [Fintype ι]
+    (mismatch : ι → ℕ)
+    (N : ℕ) (hN : 0 < N)
+    (ε : ℚ)
+    (hε : ε < unitDefect N)
+    (hbound : ∀ i, normalizedDefect (mismatch i) N ≤ ε)
+    (Exact : Prop)
+    (hExact : (∀ i, mismatch i = 0) → Exact) :
+    Exact := by
+  apply hExact
+  exact all_mismatches_zero_below_grid mismatch N hN ε hε hbound
+
+/-- Hypercube bridge from sub-grid defects to exact equivariance. -/
+theorem hypercube_exact_of_below_grid
+    {ι : Type*} [Fintype ι]
+    (n : ℕ)
+    (mismatch : ι → ℕ)
+    (ε : ℚ)
+    (hε : ε < cubeUnitDefect n)
+    (hbound : ∀ i,
+      normalizedDefect (mismatch i) (cubeSize n) ≤ ε)
+    (Exact : Prop)
+    (hExact : (∀ i, mismatch i = 0) → Exact) :
+    Exact := by
+  apply hExact
+  exact hypercube_all_mismatches_zero n mismatch ε hε hbound
+
+/-- If exact equivariance forces zero reconstruction gain, then the whole
+sub-grid interval is a zero-gain plateau. -/
+theorem zero_gain_below_grid
+    {ι : Type*} [Fintype ι]
+    (mismatch : ι → ℕ)
+    (N : ℕ) (hN : 0 < N)
+    (ε : ℚ)
+    (hε : ε < unitDefect N)
+    (hbound : ∀ i, normalizedDefect (mismatch i) N ≤ ε)
+    (Exact : Prop)
+    (hExact : (∀ i, mismatch i = 0) → Exact)
+    (gain : ℚ)
+    (hzero : Exact → gain = 0) :
+    gain = 0 := by
+  apply hzero
+  exact exact_of_below_grid mismatch N hN ε hε hbound Exact hExact
+
+/-- Final hypercube plateau theorem: directional defect budget below `2⁻ⁿ`
+forces exact equivariance and therefore zero reconstruction improvement. -/
+theorem hypercube_zero_gain_below_grid
+    {ι : Type*} [Fintype ι]
+    (n : ℕ)
+    (mismatch : ι → ℕ)
+    (ε : ℚ)
+    (hε : ε < cubeUnitDefect n)
+    (hbound : ∀ i,
+      normalizedDefect (mismatch i) (cubeSize n) ≤ ε)
+    (Exact : Prop)
+    (hExact : (∀ i, mismatch i = 0) → Exact)
+    (gain : ℚ)
+    (hzero : Exact → gain = 0) :
+    gain = 0 := by
+  apply hzero
+  exact hypercube_exact_of_below_grid
+    n mismatch ε hε hbound Exact hExact
+
+end Plateau
+end CostEquivariance

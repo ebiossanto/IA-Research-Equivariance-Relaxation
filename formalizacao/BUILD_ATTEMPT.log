@@ -1,0 +1,6 @@
+Tentativa de build Lean 4 em 2026-10-12 17:15:21
+lean-toolchain: leanprover/lean4:v4.19.0
+Comando: lake build (limitado a ~150s)
+-----------------------------------------------------------
+
+TIMEOUT: lake build excedeu 150s (provável download de toolchain/Mathlib). Interrompido.

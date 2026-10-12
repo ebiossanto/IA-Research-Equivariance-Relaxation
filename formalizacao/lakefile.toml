@@ -1,0 +1,9 @@
+name = "cost_equivariance"
+version = "0.1.0"
+defaultTargets = ["CostEquivariance"]
+
+[[lean_lib]]
+name = "CostEquivariance"
+
+[require]
+mathlib = { git = "https://github.com/leanprover-community/mathlib4.git" }

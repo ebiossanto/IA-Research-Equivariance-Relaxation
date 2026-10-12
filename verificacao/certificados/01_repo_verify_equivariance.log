@@ -1,0 +1,52 @@
+#== CERTIFICADO ==
+# Titulo: verify_equivariance.py (repositorio IA-Research-Cost-of-Equivariance)
+# Data: 2026-10-12 17:32:13
+# Python: Python 3.12.10
+#===
+
+EXHAUSTIVE VERIFICATION OF ALL CLAIMS
+The Cost of Equivariance in Finite-State Tracking of the Hypercube
+============================================================
+============================================================
+VERIFICATION 1: Theorems 1 & 2 (n=3)
+============================================================
+k=2: E_free=0.250000 (theo: 0.250000) E_equiv=0.333333 (theo: 0.333333)
+k=3: E_free=0.208333 (theo: 0.208333) E_equiv=0.333333 (theo: 0.333333)
+k=4: E_free=0.166667 (theo: 0.166667) E_equiv=0.166667 (theo: 0.166667)
+k=5: E_free=0.125000 (theo: 0.125000) E_equiv=0.166667 (theo: 0.166667)
+k=6: E_free=0.083333 (theo: 0.083333) E_equiv=0.166667 (theo: 0.166667)
+k=7: E_free=0.041667 (theo: 0.041667) E_equiv=0.166667 (theo: 0.166667)
+k=8: E_free=0.000000 (theo: 0.000000) E_equiv=0.000000 (theo: 0.000000)
+
+============================================================
+VERIFICATION 2: Separation table
+============================================================
+n=3, k=4: E_free=0.166667 (exp 0.166667) E_equiv=0.166667 (exp 0.166667) R=1.0000 (exp 1.0000) - PASS
+n=3, k=5: E_free=0.125000 (exp 0.125000) E_equiv=0.166667 (exp 0.166667) R=1.3333 (exp 1.3333) - PASS
+n=3, k=6: E_free=0.083333 (exp 0.083333) E_equiv=0.166667 (exp 0.166667) R=2.0000 (exp 2.0000) - PASS
+n=3, k=7: E_free=0.041667 (exp 0.041667) E_equiv=0.166667 (exp 0.166667) R=4.0000 (exp 4.0000) - PASS
+n=4, k=4: E_free=0.187500 (exp 0.187500) E_equiv=0.250000 (exp 0.250000) R=1.3333 (exp 1.3333) - PASS
+n=4, k=8: E_free=0.125000 (exp 0.125000) E_equiv=0.125000 (exp 0.125000) R=1.0000 (exp 1.0000) - PASS
+n=4, k=12: E_free=0.062500 (exp 0.062500) E_equiv=0.125000 (exp 0.125000) R=2.0000 (exp 2.0000) - PASS
+n=4, k=15: E_free=0.015625 (exp 0.015625) E_equiv=0.125000 (exp 0.125000) R=8.0000 (exp 8.0000) - PASS
+n=5, k=31: E_free=0.006250 (exp 0.006250) E_equiv=0.100000 (exp 0.100000) R=16.0000 (exp 16.0000) - PASS
+
+Overall: ALL PASS
+
+============================================================
+VERIFICATION 3: Theorem 3 (R >= 1, equality iff k = 2^(n-1))
+============================================================
+n=3: max R=4.0000 at k=7 (expected 4 at k=7)
+n=4: max R=8.0000 at k=15 (expected 8 at k=15)
+n=5: max R=16.0000 at k=31 (expected 16 at k=31)
+n=6: max R=32.0000 at k=63 (expected 32 at k=63)
+n=7: max R=64.0000 at k=127 (expected 64 at k=127)
+n=8: max R=128.0000 at k=255 (expected 128 at k=255)
+n=9: max R=256.0000 at k=511 (expected 256 at k=511)
+n=10: max R=512.0000 at k=1023 (expected 512 at k=1023)
+n=11: max R=1024.0000 at k=2047 (expected 1024 at k=2047)
+n=12: max R=2048.0000 at k=4095 (expected 2048 at k=4095)
+
+============================================================
+VERIFICATION COMPLETE
+============================================================

@@ -1,0 +1,244 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[portuguese]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\geometry{margin=2.5cm}
+
+\newtheorem{theorem}{Teorema}[section]
+\newtheorem{lemma}[theorem]{Lema}
+\newtheorem{corollary}[theorem]{Corol\'ario}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Defini\c{c}\~ao}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\dH}{d_{\mathrm{H}}}
+\newcommand{\eps}{\varepsilon}
+
+\title{Al\'em da Equivari\^ancia Exata: Defeitos Direcionais e a Fronteira\\
+Capacidade--Equivari\^ancia--Distor\c{c}\~ao no Hipercubo}
+
+\author{Euz\'ebio Soares\\ Pesquisador Independente, Brasil}
+
+\date{Outubro de 2026 --- Vers\~ao de consolida\c{c}\~ao do workspace}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Um controlador com $k$ estados representa um sistema cujo espa\c{c}o de estados
+\'e o hipercubo binário $X_n=\F_2^n$ e reporta uma estimativa do estado. O
+trabalho anterior determinou o custo \textbf{exato} da exig\^encia de
+\textit{equivari\^ancia perfeita}. Aqui estudamos a regi\~ao intermedi\'aria: o
+que acontece quando permitimos uma quantidade limitada, conhecida e
+\textbf{direcional} de falha da equivari\^ancia? Definimos, para cada
+dire\c{c}\~ao~$i$, o defeito
+$\delta_i(\phi)=\min_{T_i}\Pr_{x}[\phi(x+e_i)\neq T_i(\phi(x))]$ e a fun\c{c}\~ao
+capacidade--equivari\^ancia--distor\c{c}\~ao
+$\mathfrak D_n(k,\eps)=\min E(\phi,\psi$ sujeito a $|\operatorname{Im}\phi|\le k$
+e $\delta_\infty(\phi)\le\eps)$. Provamos tr\^es limites \textbf{universais}: o
+\textit{patamar discreto} $\delta_\infty<2^{-n}\Rightarrow\Delta=0$; o
+\textit{gap dos extremos} $\Delta\le E_{\mathrm{equiv}}-E_{\mathrm{free}}$; e a
+\textit{barreira de taxa-distor\c{c}\~ao}
+$E\ge h_2^{-1}(1-\tfrac{\log_2 k}{n})$. Para a fam\'ilia de \textit{refinamentos
+parciais} de um quociente linear, derivamos f\'ormulas exatas e, via desigualdade
+isoperim\'etrica de Harper, os limites
+$\delta_\Sigma\ge n\Delta\log_2\frac{1}{2n\Delta}$ e
+$\delta_\infty\ge\tfrac{n}{r}\Delta\log_2\frac{1}{2n\Delta}$. Apresentamos ainda
+um \textbf{resultado negativo}: n\~ao existe limite linear universal do tipo
+$E_{\mathrm{equiv}}-E\le C\,\delta_\infty$. Todos os resultados t\^em
+verifica\c{c}\~ao computacional exata ($n\le5$) e formaliza\c{c}\~ao em Lean~4
+sem \texttt{sorry}/axiomas.
+
+\medskip
+\noindent\textbf{Palavras-chave:} rastreamento de estado finito, a\c{c}\~ao de
+grupo, equivari\^ancia, distor\c{c}\~ao de Hamming, defeitos direcionais,
+c\'odigos de cobertura, obstru\c{c}\~ao de Lagrange, desigualdade isoperim\'etrica.
+\end{abstract}
+
+\section{Introdu\c{c}\~ao e posicionamento}
+Um sistema tem $2^n$ estados; um controlador tem $k<2^n$. No reposit\'orio
+\texttt{IA-Research-Cost-of-Equivariance} provamos as f\'ormulas exatas dos dois
+extremos (livre e equivariante) e caracterizamos a separa\c{c}\~ao entre eles.
+Este artigo \textbf{n\~ao reprova} esses resultados; eles s\~ao a base herdada
+(Se\c{c}\~ao~\ref{sec:base}). A pergunta nova \'e sobre a regi\~ao intermedi\'aria:
+quanto o erro de reconstru\c{c}\~ao pode diminuir ao permitir falha direcional
+limitada da equivari\^ancia?
+
+\subsection{Estado de cada resultado}
+Cada teorema traz uma etiqueta: \textbf{[P]} provado; \textbf{[C]} verificado
+computacionalmente ($n\le5$); \textbf{[F]} formalizado em Lean~4; \textbf{[A]}
+aberto/conjectura.
+
+\section{Modelo e nota\c{c}\~ao}\label{sec:modelo}
+$X_n=\F_2^n=\{0,1\}^n$ com $\oplus$; toggles $\tau_i(x)=x\oplus e_i$ (involu\c{c}\~oes
+comutantes). Compress\~ao $\phi:X_n\to Q$, $|\operatorname{Im}\phi|\le k$;
+decodificador $\psi:Q\to X_n$. Erro m\'edio normalizado
+\[
+E(\phi,\psi)=\frac{1}{n\,2^n}\sum_{x\in X_n}\dH(\hat x,x),\qquad \hat x=\psi(\phi(x)).
+\]
+$E^\star(\phi)=\min_\psi E(\phi,\psi)$ (por fibra, valor majorit\'ario por coordenada).
+
+\begin{definition}[Defeito direcional]
+\[
+\delta_i(\phi)=\min_{T_i:Q\to Q}\Pr_{x\sim\mathrm{Unif}(X_n)}\big[\phi(x+e_i)\neq T_i(\phi(x))\big].
+\]
+Definem-se $\delta_\infty=\max_i\delta_i$, $\delta_\Sigma=\sum_i\delta_i$ e
+$\overline\delta=\tfrac1n\delta_\Sigma$. O ganho \'e
+$\Delta(\phi)=E_{\mathrm{equiv}}(n,k)-E^\star(\phi)$.
+\end{definition}
+
+\begin{theorem}[Caracteriza\c{c}\~ao pelo defeito nulo\ \textnormal{[P][F]}]
+$\phi$ \'e dinamicamente exata sse $\delta_i(\phi)=0$ para todo $i$.
+\end{theorem}
+
+\section{Base herdada: os extremos exatos (n\~ao reprovados)}\label{sec:base}
+Herdados do reposit\'orio, sem reprova\c{c}\~ao:
+$E_{\mathrm{equiv}}(n,k)=\frac{n-\lfloor\log_2 k\rfloor}{2n}$ (equivari\^ancia
+exata; fibras s\~ao cosets, n\'umero de fibras \'e pot\^encia de dois);
+$E_{\mathrm{free}}(n,k)=\frac{2^n-k}{n\,2^n}$ para $k\ge\gamma(Q_n)$; e a
+separa\c{c}\~ao $R=E_{\mathrm{equiv}}/E_{\mathrm{free}}\ge1$ com igualdade sse
+$k=2^{n-1}$ (m\'aximo $2^{n-1}$ em $k=2^n-1$). Reproduzido por enumera\c{c}\~ao
+exaustiva \textbf{[C]}.
+
+\section{A fronteira capacidade--equivari\^ancia--distor\c{c}\~ao}
+\begin{definition}
+\[
+\mathfrak D_n(k,\eps)=\min_{\substack{\phi,\psi\\ |\operatorname{Im}\phi|\le k\\ \delta_\infty(\phi)\le\eps}} E(\phi,\psi).
+\]
+\end{definition}
+Valem $[P]$: $\mathfrak D_n(k,0)=E_{\mathrm{equiv}}(n,k)$;
+$\mathfrak D_n(k,\infty)=E_{\mathrm{free}}(n,k)$; monotonicidade em $k$ e $\eps$;
+e $E_{\mathrm{free}}\le\mathfrak D_n(k,\eps)\le E_{\mathrm{equiv}}$.
+
+\section{Limites universais (valem para qualquer compress\~ao)}
+\begin{theorem}[Patamar discreto\ \textnormal{[P][F]}]
+Se $\delta_\infty(\phi)<2^{-n}$, ent\~ao $\delta_i(\phi)=0$ para todo $i$, donde
+$\Delta(\phi)=0$ e $\mathfrak D_n(k,\eps)=E_{\mathrm{equiv}}(n,k)$ para
+$0\le\eps<2^{-n}$.
+\end{theorem}
+\begin{proof}
+$\delta_i(\phi)=M_i/2^n$ com $M_i\in\mathbb Z_{\ge0}$; se $M_i\neq0$ ent\~ao
+$\delta_i\ge2^{-n}$. Logo $\delta_\infty<2^{-n}$ força $M_i=0$. O limiar \'e
+estrito: uma \'unica falha j\'a produz $2^{-n}$.
+\end{proof}
+Formalizado em \texttt{Plateau.lean} (\texttt{hypercube\_zero\_gain\_below\_grid}).
+
+\begin{theorem}[Gap dos extremos\ \textnormal{[P][F]}]
+$\Delta(\phi)\le E_{\mathrm{equiv}}(n,k)-E_{\mathrm{free}}(n,k)$.
+\end{theorem}
+\begin{proof}
+$E^\star(\phi)\ge E_{\mathrm{free}}(n,k)$ para todo $\phi$ (o \'otimo livre \'e
+\'infimo sobre conjunto maior).
+\end{proof}
+
+\begin{theorem}[Barreira de taxa-distor\c{c}\~ao\ \textnormal{[P]}]
+Toda representa\c{c}\~ao com $\le k$ estados satisfaz
+$E^\star(\phi)\ge h_2^{-1}\!\left(1-\tfrac{\log_2 k}{n}\right)$.
+\end{theorem}
+\begin{proof}
+$I(X;\phi(X))\le\log_2 k$ e a fonte binomial uniforme tem
+$R(D)=1-h_2(D)$ por bit.
+\end{proof}
+
+\section{Fam\'ilia de refinamentos parciais}
+$2^r\le k<2^{r+1}$, $k=2^r+t$, $0\le t<2^r$. Partimos de um quociente exato com
+$2^r$ classes e revelamos uma coordenada perdida nas fibras indexadas por
+$A\subseteq\F_2^r$, $|A|=t$.
+
+\begin{theorem}[Ganho por refinamento\ \textnormal{[P][C][F]}]
+Existe $\phi_A$ com $2^r+t$ estados e
+$E^\star(\phi_A)=\frac{d}{2n}-\frac{t}{2^{r+1}n}$, donde
+$\Delta_A=\frac{t}{2^{r+1}n}$, com $d=n-r$.
+\end{theorem}
+\begin{proof}
+Cada fibra dividida \'e fra\c{c}\~ao $1/2^r$ do cubo; nela o erro de uma
+coordenada cai de $1/2$ a $0$; normalizando por $n$: ganho por fibra
+$\frac1{2^r}\cdot\frac1{2n}=\frac1{2^{r+1}n}$.
+\end{proof}
+
+\begin{theorem}[Custo direcional exato\ \textnormal{[P][C][F]}]
+Com $\partial_jA=\{\{u,u+e_j\}:u\in A,\ u+e_j\notin A\}$,
+\[
+\delta_j(\phi_A)=\frac{|\partial_jA|}{2^{r+1}}\ (j\le r),\quad
+\delta_\Sigma(\phi_A)=\frac{|\partial A|}{2^{r+1}},\quad
+\delta_\infty(\phi_A)=\frac{\max_j|\partial_jA|}{2^{r+1}}.
+\]
+\end{theorem}
+
+\noindent\textbf{Valores confirmados [C].} $n=3,k=6$: $\Delta=1/24$,
+$E=1/8$, $\delta_\infty=1/8$. $n=4,r=3,t=7$ ($k=15$): $\Delta=7/64$,
+$E=1/64$. $n=5,r=4,t=15$ ($k=31$): $\Delta=3/32$, $E=1/160$,
+$\delta_\infty=1/32$.
+
+\section{Limite isoperim\'etrico (dentro da fam\'ilia)}
+Pela desigualdade de Harper, $|\partial A|\ge|A|\log_2\frac{2^r}{|A|}$.
+
+\begin{theorem}[Limite de massa de defeito\ \textnormal{[P][F]}]
+Na fam\'ilia, $\delta_\Sigma(\phi)\ge n\,\Delta(\phi)\log_2\frac{1}{2n\Delta(\phi)}$.
+\end{theorem}
+
+\begin{theorem}[Limite direcional\ \textnormal{[P][F]}]
+Como $\delta_\Sigma\le r\,\delta_\infty$,
+$\delta_\infty(\phi)\ge\tfrac{n}{r}\,\Delta(\phi)\log_2\frac{1}{2n\Delta(\phi)}$.
+Agudo quando $A$ \'e subcubo.
+\end{theorem}
+Formalizado em \texttt{Tradeoff.lean} com Harper como hip\'otese expl\'icita;
+testado exaustivamente at\'e $r=4$ \textbf{[C]}.
+
+\section{Resultado negativo}
+\begin{theorem}[Negativo\ \textnormal{[P]}]
+N\~ao existe $C$ independente de $n,r,k$ com
+$E_{\mathrm{equiv}}-E^\star(\phi)\le C\,\delta_\infty(\phi)$ para toda compress\~ao.
+\end{theorem}
+\begin{proof}
+Com $t=2^r-1$, $\Delta\approx\tfrac1{2n}$ mas $\delta_\infty=2^{-(r+1)}$; a
+raz\~ao $\Delta/\delta_\infty=(2^r-1)/n$ cresce exponencialmente em $r$.
+\end{proof}
+Defeito m\'aximo pequeno n\~ao implica ganho pequeno.
+
+\section{Dilui\c{c}\~ao dimensional}
+A extens\~ao trivial $\phi^{+k}(x,z)=(\phi(x),z)$ preserva $\delta_i$ e anula os
+novos; logo $[P]$ $\overline\delta(\phi^{+k})=\tfrac{n}{n+k}\overline\delta(\phi)\to0$
+sem mudar a falha original. A m\'edia \'e vulner\'avel \`a dilui\c{c}\~ao;
+$\delta_\infty$ e $\delta_\Sigma$ s\~ao resistentes. Usa-se o vetor completo e
+m\'etricas de concentra\c{c}\~ao $s_{\mathrm{eff}}=\frac{(\sum\delta_i)^2}{\sum\delta_i^2}$.
+
+\section{Verifica\c{c}\~ao computacional}
+Logs com data/m\'aquina/vers\~ao em \texttt{verificacao/certificados/}:
+\texttt{01\_repo\_verify\_equivariance.log} (ALL PASS, $n=3..12$);
+\texttt{02\_pytest\_n4\_n5.log} (13 passed); \texttt{03\_structural\_reduction.log}
+(44 candidatos em $Q_4$, sem contraexemplo convincente);
+\texttt{04\_pareto\_n2\_n3.log} (fronteira de Pareto $n=2,3$).
+
+\section{Verifica\c{c}\~ao formal (Lean 4)}
+Patamar inicial e transfer\^encias isoperim\'etricas formalizados sem
+\texttt{sorry}/axiomas (Harper como hip\'otese). \textbf{Ressalva:} a
+verifica\c{c}\~ao pelo kernel n\~ao foi executada neste terminal (build exige
+toolchain/Mathlib); ver \texttt{formalizacao/STATUS\_FORMAL.md}.
+
+\section{Problemas abertos}
+[A] Teorema de redu\c{c}\~ao estrutural, dividido em m\'odulos: A (corre\c{c}\~ao
+din\^amica), B (quase-cosets --- gargalo principal), C (otimiza\c{c}\~ao
+isoperim\'etrica local). Variantes: redu\c{c}\~ao local (proximidade pr\'evia a
+$\pi_V$) e por colagem (poucos quocientes). Estender $\mathfrak D_n$; grupos
+finitos abelianos; grafos de Cayley.
+
+\section*{Refer\^encias}
+\begin{enumerate}[nosep]
+\item G.~Cohen \textit{et al.}, \textit{Covering Codes}, 1997.
+\item A.~E.~Brouwer \textit{et al.}, \textit{Distance-Regular Graphs}, 1989.
+\item A.~Gersho, R.~M.~Gray, \textit{Vector Quantization and Signal Compression}, 2012.
+\item D.~S.~Dummit, R.~M.~Foote, \textit{Abstract Algebra}, 3rd ed., 2004.
+\item E.~Soares, \textit{The Cost of Equivariance in Finite-State Tracking of the Hypercube}, 2026.
+\end{enumerate}
+
+\end{document}

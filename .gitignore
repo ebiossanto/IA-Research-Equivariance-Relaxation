@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# LaTeX (auxiliares; mantemos apenas o PDF em artigo/)
+artigo/*.aux
+artigo/*.log
+artigo/*.out
+artigo/*.toc
+artigo/*.synctex.gz
+artigo/*.fls
+artigo/*.fdb_latexmk
+artigo/*.bbl
+artigo/*.blg
+
+# Lean build
+formalizacao/.lake/
+
+# Repositório base publicado: mantido no disco para consulta, mas NÃO duplicado
+# neste repositório (referenciado por URL no README). Evita redundância.
+/repositorios/IA-Research-Cost-of-Equivariance/
+
+# SO / editor
+Thumbs.db
+.DS_Store
